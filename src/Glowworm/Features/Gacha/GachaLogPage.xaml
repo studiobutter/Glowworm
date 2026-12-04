@@ -39,7 +39,8 @@
                     Width="32"
                     Height="32"
                     Padding="0"
-                    IsEnabled="False"
+                    IsEnabled="{x:Bind IsGachaCardButtonEnabled}"
+                    Click="Button_GachaCard_Click"
                     AutomationProperties.Name="Gacha Card"
                     ToolTipService.ToolTip="Gacha Card">
                 <FontIcon FontSize="16"

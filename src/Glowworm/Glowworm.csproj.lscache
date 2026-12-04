@@ -19,8 +19,9 @@ BaseIntermediateOutputPath=obj/
 BaseOutputPath=bin/
 DebugSymbols=true
 HotReloadBrowserToolsEnabled=false
-IntermediateOutputPath=obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/
+IntermediateOutputPath=obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/
 MaxSupportedLangVersion=14.0
+MetadataUpdaterSupport=false
 Optimize=false
 OutputType=WinExe
 ProjectAssetsFile=<PATH>obj/project.assets.json
@@ -28,20 +29,20 @@ RootNamespace=Glowworm
 TargetFramework=net10.0-windows10.0.26100.0
 TargetFrameworkIdentifier=.NETCoreApp
 TargetFrameworkVersion=v10.0
-TargetPath=<PATH>bin/x64/Debug/net10.0-windows10.0.26100.0/win-x64/Glowworm.dll
-TargetRefPath=<PATH>obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/ref/Glowworm.dll
+TargetPath=<PATH>bin/x64/Release/net10.0-windows10.0.26100.0/win-x64/Glowworm.dll
+TargetRefPath=<PATH>obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/ref/Glowworm.dll
 TemporaryDependencyNodeTargetIdentifier=net10.0-windows10.0.26100.0
 
 [commandLineArguments]
 /noconfig
 /unsafe+
 /checked-
-/nowarn:1701,1702,1701,1702,8002
+/nowarn:1701,1702,1701,1702,1701,1702,8002
 /fullpaths
 /nostdlib+
 /errorreport:prompt
 /warn:10
-/define:DISABLE_XAML_GENERATED_MAIN;MICROSOFT_WINDOWSAPPSDK_SELFCONTAINED;MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_UNDOCKEDREGFREEWINRT;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS10_0_26100_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS10_0_26100_0_OR_GREATER;WINDOWS10_0_22621_0_OR_GREATER;WINDOWS10_0_22000_0_OR_GREATER;WINDOWS10_0_20348_0_OR_GREATER;WINDOWS10_0_19041_0_OR_GREATER;WINDOWS10_0_18362_0_OR_GREATER;WINDOWS10_0_17763_0_OR_GREATER;WINDOWS8_0_OR_GREATER;WINDOWS7_0_OR_GREATER
+/define:DISABLE_XAML_GENERATED_MAIN;MICROSOFT_WINDOWSAPPSDK_SELFCONTAINED;MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_UNDOCKEDREGFREEWINRT;RELEASE;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS10_0_26100_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS10_0_26100_0_OR_GREATER;WINDOWS10_0_22621_0_OR_GREATER;WINDOWS10_0_22000_0_OR_GREATER;WINDOWS10_0_20348_0_OR_GREATER;WINDOWS10_0_19041_0_OR_GREATER;WINDOWS10_0_18362_0_OR_GREATER;WINDOWS10_0_17763_0_OR_GREATER;WINDOWS8_0_OR_GREATER;WINDOWS7_0_OR_GREATER
 /highentropyva+
 /nullable:enable
 /features:"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated"
@@ -49,14 +50,14 @@ TemporaryDependencyNodeTargetIdentifier=net10.0-windows10.0.26100.0
 /debug:portable
 /filealign:512
 /optimize-
-/out:obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/Glowworm.dll
-/refout:obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/refint/Glowworm.dll
+/out:obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/Glowworm.dll
+/refout:obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/refint/Glowworm.dll
 /subsystemversion:6.00
 /target:winexe
 /warnaserror-
 /utf8output
 /win32icon:../logo.ico
-/win32manifest:app.manifest
+/win32manifest:<PATH>obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/Manifests/app.manifest
 /deterministic+
 /langversion:preview
 /warnaserror+:NU1605,SYSLIB0011
@@ -129,6 +130,12 @@ Features/
   UpdateGachaLogMessage.cs
   ZZZGachaService.cs
   ZZZGachaStatsCard.xaml.cs
+ GachaCard/
+  GachaCardAssetProvider.cs
+  GachaCardModels.cs
+  GachaCardWindow.xaml.cs
+  IGachaDataProvider.cs
+  LocalGachaDataProvider.cs
  Screenshot/
   BeyondProfilePicturePage.xaml.cs
   ImageBatchConvertWindow.xaml.cs
@@ -192,7 +199,7 @@ Helpers/
  SystemUIHelper.cs
  TransparentBackdrop.cs
  XamlRootExtension.cs
-obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/
+obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/
  Controls/
   ColorfulTextBlock.g.cs
   ColorfulTextBlock.g.i.cs
@@ -220,6 +227,9 @@ obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/
    GenshinBeyondGachaPage.g.i.cs
    ZZZGachaStatsCard.g.cs
    ZZZGachaStatsCard.g.i.cs
+  GachaCard/
+   GachaCardWindow.g.cs
+   GachaCardWindow.g.i.cs
   Screenshot/
    BeyondProfilePicturePage.g.cs
    BeyondProfilePicturePage.g.i.cs
@@ -284,8 +294,8 @@ Microsoft.NETCore.App.Ref
 
 [metadataReferences]
 ../
- Glowworm.Core/obj/Debug/net10.0-windows/ref/Glowworm.Core.dll
- Glowworm.Language/obj/Debug/net10.0-windows/ref/Glowworm.Language.dll
+ Glowworm.Core/obj/x64/Debug/net10.0-windows/ref/Glowworm.Core.dll
+ Glowworm.Language/obj/x64/Debug/net10.0-windows/ref/Glowworm.Language.dll
 <NUGET>/
  communitytoolkit.common/8.2.1/lib/net6.0/CommunityToolkit.Common.dll
  communitytoolkit.mvvm/8.4.2/lib/net8.0-windows10.0.17763/CommunityToolkit.Mvvm.dll
@@ -404,7 +414,7 @@ Microsoft.NET.Sdk/analyzers
 
 [analyzerConfigFiles]
 ../../.editorconfig
-obj/x64/Debug/net10.0-windows10.0.26100.0/win-x64/Glowworm.GeneratedMSBuildEditorConfig.editorconfig
+obj/x64/Release/net10.0-windows10.0.26100.0/win-x64/Glowworm.GeneratedMSBuildEditorConfig.editorconfig
 
 [projectReferences]
 ../

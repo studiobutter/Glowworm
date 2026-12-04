@@ -1,13 +1,8 @@
 using Dapper;
 using Glowworm.Core;
-using Glowworm.Core.Gacha;
-using Glowworm.Core.Gacha.Genshin;
-using Glowworm.Core.Gacha.StarRail;
-using Glowworm.Core.Gacha.ZZZ;
 using Glowworm.Features.Database;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,38 +10,53 @@ namespace Glowworm.Features.GachaCard;
 
 public sealed class LocalGachaDataProvider : IGachaDataProvider
 {
-    public Task<IReadOnlyList<GachaLogItem>> GetItemsAsync(
+    public Task<IReadOnlyList<GachaCardPull>> GetItemsAsync(
         GameBiz gameBiz,
         long uid,
+        bool isBeyond = false,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         using var connection = DatabaseService.CreateConnection();
-        IReadOnlyList<GachaLogItem> items;
-        var game = gameBiz.ToGame();
-        if (game == GameBiz.hk4e)
+        if (isBeyond)
         {
-            items = connection.Query<GenshinGachaItem>(
-                "SELECT * FROM GenshinGachaItem WHERE Uid = @uid;",
-                new { uid }).Cast<GachaLogItem>().ToList();
+            IReadOnlyList<GachaCardPull> beyondItems = connection.Query<GachaCardPull>("""
+                SELECT item.Id,
+                       item.ItemId,
+                       item.ItemName AS Name,
+                       item.ItemType,
+                       item.RankType,
+                       item.Time,
+                       item.OpGachaType AS GachaType,
+                       item.IsUp,
+                       info.Icon
+                FROM GenshinBeyondGachaItem item
+                LEFT JOIN GenshinBeyondGachaInfo info ON item.ItemId = info.Id
+                WHERE item.Uid = @uid
+                ORDER BY item.Time DESC, item.Id DESC;
+                """, new { uid }).AsList();
+            return Task.FromResult(beyondItems);
         }
-        else if (game == GameBiz.hkrpg)
+
+        var tableName = gameBiz.ToGame().Value switch
         {
-            items = connection.Query<StarRailGachaItem>(
-                "SELECT * FROM StarRailGachaItem WHERE Uid = @uid;",
-                new { uid }).Cast<GachaLogItem>().ToList();
-        }
-        else if (game == GameBiz.nap)
+            GameBiz.hk4e => "GenshinGachaItem",
+            GameBiz.hkrpg => "StarRailGachaItem",
+            GameBiz.nap => "ZZZGachaItem",
+            _ => null,
+        };
+        if (tableName is null)
         {
-            items = connection.Query<ZZZGachaItem>(
-                "SELECT * FROM ZZZGachaItem WHERE Uid = @uid;",
-                new { uid }).Cast<GachaLogItem>().ToList();
+            return Task.FromResult<IReadOnlyList<GachaCardPull>>(Array.Empty<GachaCardPull>());
         }
-        else
-        {
-            items = Array.Empty<GachaLogItem>();
-        }
+
+        IReadOnlyList<GachaCardPull> items = connection.Query<GachaCardPull>($"""
+            SELECT Id, ItemId, Name, ItemType, RankType, Time, GachaType
+            FROM {tableName}
+            WHERE Uid = @uid
+            ORDER BY Time DESC, Id DESC;
+            """, new { uid }).AsList();
         return Task.FromResult(items);
     }
 }

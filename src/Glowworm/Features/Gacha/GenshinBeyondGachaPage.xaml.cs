@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Glowworm.Core;
 using Glowworm.Core.Gacha.Genshin;
 using Glowworm.Features.Gacha.UIGF;
+using Glowworm.Features.GachaCard;
 using Glowworm.Frameworks;
 using Glowworm.Helpers;
 using System;
@@ -31,6 +32,7 @@ public sealed partial class GenshinBeyondGachaPage : PageBase
 
     private readonly GenshinBeyondGachaService _gachaLogService = AppConfig.GetService<GenshinBeyondGachaService>();
 
+    private bool _gachaCardFeatureEnabled;
 
 
     public GenshinBeyondGachaPage()
@@ -48,6 +50,7 @@ public sealed partial class GenshinBeyondGachaPage : PageBase
     {
         AppConfig.SetLastUidInGachaLogPage("hk4eugc", value ?? 0);
         UpdateGachaTypeStats(value);
+        UpdateGachaCardButtonState();
     }
 
 
@@ -81,7 +84,41 @@ public sealed partial class GenshinBeyondGachaPage : PageBase
     {
         await Task.Delay(16);
         Initialize();
+        _ = LoadGachaCardFeatureFlagsAsync();
         await UpdateGachaInfoAsync();
+    }
+
+
+    public bool IsGachaCardButtonEnabled { get; set => SetProperty(ref field, value); }
+
+
+    private async Task LoadGachaCardFeatureFlagsAsync()
+    {
+        try
+        {
+            var flags = await AppConfig.GetService<GachaCardAssetProvider>().GetFeatureFlagsAsync();
+            _gachaCardFeatureEnabled = flags.GachaCardEnabled && flags.MiliastraEnabled;
+            UpdateGachaCardButtonState();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Loading Gacha Card feature flags failed.");
+        }
+    }
+
+
+    private void UpdateGachaCardButtonState()
+    {
+        IsGachaCardButtonEnabled = _gachaCardFeatureEnabled && SelectUid is > 0;
+    }
+
+
+    private void Button_GachaCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectUid is > 0)
+        {
+            new GachaCardWindow(CurrentGameBiz.ToGame(), SelectUid.Value, isBeyond: true).Activate();
+        }
     }
 
 

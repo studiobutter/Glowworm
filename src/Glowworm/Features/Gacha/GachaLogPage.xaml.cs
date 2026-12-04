@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Glowworm.Core;
 using Glowworm.Core.Gacha;
 using Glowworm.Features.Gacha.UIGF;
+using Glowworm.Features.GachaCard;
 using Glowworm.Features.ViewHost;
 using Glowworm.Frameworks;
 using Glowworm.Helpers;
@@ -36,6 +37,7 @@ public sealed partial class GachaLogPage : PageBase
 
     private GachaLogService _gachaLogService;
 
+    private bool _gachaCardFeatureEnabled;
 
 
     public GachaLogPage()
@@ -111,6 +113,7 @@ public sealed partial class GachaLogPage : PageBase
     {
         AppConfig.SetLastUidInGachaLogPage(CurrentGameBiz.Game, value ?? 0);
         UpdateGachaTypeStats(value);
+        UpdateGachaCardButtonState();
     }
 
 
@@ -129,7 +132,47 @@ public sealed partial class GachaLogPage : PageBase
         });
         Grid_GachaStats.PointerWheelChanged += Grid_GachaStats_PointerWheelChanged;
         Initialize();
+        _ = LoadGachaCardFeatureFlagsAsync();
         await UpdateWikiDataAsync();
+    }
+
+
+    public bool IsGachaCardButtonEnabled { get; set => SetProperty(ref field, value); }
+
+
+    private async Task LoadGachaCardFeatureFlagsAsync()
+    {
+        try
+        {
+            var flags = await AppConfig.GetService<GachaCardAssetProvider>().GetFeatureFlagsAsync();
+            _gachaCardFeatureEnabled = flags.GachaCardEnabled && CurrentGameBiz.ToGame().Value switch
+            {
+                GameBiz.hk4e => flags.GenshinEnabled,
+                GameBiz.hkrpg => flags.StarRailEnabled,
+                GameBiz.nap => flags.ZZZEnabled,
+                _ => false,
+            };
+            UpdateGachaCardButtonState();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Loading Gacha Card feature flags failed.");
+        }
+    }
+
+
+    private void UpdateGachaCardButtonState()
+    {
+        IsGachaCardButtonEnabled = _gachaCardFeatureEnabled && SelectUid is > 0;
+    }
+
+
+    private void Button_GachaCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectUid is > 0)
+        {
+            new GachaCardWindow(CurrentGameBiz, SelectUid.Value).Activate();
+        }
     }
 
 

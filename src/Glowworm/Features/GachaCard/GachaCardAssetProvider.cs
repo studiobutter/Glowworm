@@ -15,7 +15,7 @@ public sealed class GachaCardAssetProvider
     private const string NanokaBaseUrl = "https://static.nanoka.cc";
     private const string ManifestUrl = "https://static.nanoka.cc/manifest.json";
     private const string ZZZLayoutUrl = "https://gacha.studiobutter.io.vn/card-config/zzz_agent_pos.json";
-    private const string FeatureFlagsUrl = "https://gacha.studiobutter.io.vn/flags.json";
+    private const string FeatureFlagsUrl = "https://gacha.studiobutter.io.vn/card-config/flags.json";
 
     private readonly HttpClient _httpClient;
     private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
@@ -48,19 +48,27 @@ public sealed class GachaCardAssetProvider
             using var document = await GetJsonDocumentAsync(FeatureFlagsUrl, cancellationToken);
             if (document is null)
             {
-                return _featureFlags = new GachaCardFeatureFlags();
+                return new GachaCardFeatureFlags();
             }
 
             var root = document.RootElement;
+            var genshin = GetFlag(root, "hk4e");
+            var starRail = GetFlag(root, "hkrpg");
+            var zzz = GetFlag(root, "nap");
+            var miliastra = GetFlag(root, "hk4e_beyond");
             _featureFlags = new GachaCardFeatureFlags
             {
-                GachaCardEnabled = GetFlag(root, "gacha_card", "gachaCard", "enabled"),
-                GenshinEnabled = GetFlag(root, "gi", "genshin"),
-                StarRailEnabled = GetFlag(root, "hsr", "starRail", "starrail"),
-                ZZZEnabled = GetFlag(root, "zzz", "zenless"),
-                MiliastraEnabled = GetFlag(root, "miliastra", "beyond"),
-                GachaLogCollectionEnabled = GetFlag(root, "gacha_log_collection", "gachaLogCollection"),
-                ImageExportEnabled = GetFlag(root, "image_export", "imageExport", "card_export"),
+                GachaCardEnabled = GetFlag(root, "gacha_card").Enabled,
+                GenshinEnabled = genshin.Enabled,
+                GenshinDisabledReason = genshin.DisabledReason,
+                StarRailEnabled = starRail.Enabled,
+                StarRailDisabledReason = starRail.DisabledReason,
+                ZZZEnabled = zzz.Enabled,
+                ZZZDisabledReason = zzz.DisabledReason,
+                MiliastraEnabled = miliastra.Enabled,
+                MiliastraDisabledReason = miliastra.DisabledReason,
+                GachaLogCollectionEnabled = GetFlag(root, "gacha_log_collection").Enabled,
+                ImageExportEnabled = GetFlag(root, "image_export").Enabled,
             };
             return _featureFlags;
         }
@@ -87,7 +95,7 @@ public sealed class GachaCardAssetProvider
 
             using var document = await GetJsonDocumentAsync(ManifestUrl, cancellationToken);
             var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            if (document is not null)
+            if (document?.RootElement.ValueKind == JsonValueKind.Object)
             {
                 foreach (var property in document.RootElement.EnumerateObject())
                 {
@@ -98,8 +106,12 @@ public sealed class GachaCardAssetProvider
                     }
                 }
             }
-            _liveVersions = result;
-            return _liveVersions;
+            if (document is not null && result.Count > 0)
+            {
+                _liveVersions = result;
+                return _liveVersions;
+            }
+            return result;
         }
         finally
         {
@@ -113,6 +125,51 @@ public sealed class GachaCardAssetProvider
         string name,
         int rankType,
         CancellationToken cancellationToken = default)
+    {
+        return await ResolveItemAsync(gameBiz, itemId, name, rankType, string.Empty, 0, cancellationToken);
+    }
+
+    public async Task<GachaCardItem?> ResolveItemAsync(
+        GameBiz gameBiz,
+        GachaCardPull pull,
+        bool isBeyond = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (isBeyond)
+        {
+            if (string.IsNullOrWhiteSpace(pull.Icon))
+            {
+                return null;
+            }
+
+            var iconUrl = BuildGenshinAssetUrl(pull.Icon);
+            return new GachaCardItem(
+                pull.ItemId,
+                pull.Name,
+                pull.RankType,
+                GachaCardItemKind.BeyondItem,
+                iconUrl,
+                iconUrl);
+        }
+
+        return await ResolveItemAsync(
+            gameBiz,
+            pull.ItemId,
+            pull.Name,
+            pull.RankType,
+            pull.ItemType,
+            pull.GachaType,
+            cancellationToken);
+    }
+
+    private async Task<GachaCardItem?> ResolveItemAsync(
+        GameBiz gameBiz,
+        int itemId,
+        string name,
+        int rankType,
+        string itemType,
+        int gachaType,
+        CancellationToken cancellationToken)
     {
         if (gameBiz.ToGame() == GameBiz.hk4e)
         {
@@ -150,13 +207,12 @@ public sealed class GachaCardAssetProvider
         }
         else if (gameBiz.ToGame() == GameBiz.hkrpg)
         {
-            var kind = rankType == 5 || rankType == 4
-                ? GachaCardItemKind.Character
-                : GachaCardItemKind.Character;
-
-            // Star Rail character data is keyed directly by item ID. The caller can
-            // distinguish light cones from pull data; item-ID-only URLs still avoid beta metadata.
-            var isLightCone = name.Contains("cone", StringComparison.OrdinalIgnoreCase);
+            var isLightCone = itemType.Contains("light cone", StringComparison.OrdinalIgnoreCase)
+                || itemType.Contains("lightcone", StringComparison.OrdinalIgnoreCase)
+                || itemType.Contains("光锥", StringComparison.Ordinal)
+                || itemType.Contains("光円錐", StringComparison.Ordinal)
+                || itemType.Contains("광추", StringComparison.Ordinal)
+                || gachaType is 12 or 22;
             if (isLightCone)
             {
                 return new GachaCardItem(itemId, name, rankType, GachaCardItemKind.LightCone,
@@ -164,24 +220,28 @@ public sealed class GachaCardAssetProvider
                     $"{NanokaBaseUrl}/assets/hsr/lightconemaxfigures/{itemId}.webp");
             }
 
-            return new GachaCardItem(itemId, name, rankType, kind,
+            return new GachaCardItem(itemId, name, rankType, GachaCardItemKind.Character,
                 $"{NanokaBaseUrl}/assets/hsr/avatarroundicon/{itemId}.webp",
                 $"{NanokaBaseUrl}/assets/hsr/avatardrawcard/{itemId}.webp");
         }
         else if (gameBiz.ToGame() == GameBiz.nap)
         {
-            var kind = await ResolveZZZKindAsync(itemId, name, cancellationToken);
-            var metadataIcon = await ResolveZZZIconAsync(itemId, cancellationToken);
-            if (kind == GachaCardItemKind.WEngine)
+            var metadata = await FindZZZMetadataAsync(itemId, cancellationToken);
+            if (metadata is null)
             {
-                return new GachaCardItem(itemId, name, rankType, kind,
-                    metadataIcon is null ? null : $"{NanokaBaseUrl}/assets/zzz/{metadataIcon}.webp",
-                    null);
+                return null;
             }
 
+            string iconUrl = $"{NanokaBaseUrl}/assets/zzz/{metadata.Value.Icon}.webp";
+            if (metadata.Value.Kind == GachaCardItemKind.WEngine)
+            {
+                return new GachaCardItem(itemId, name, rankType, metadata.Value.Kind, iconUrl, null);
+            }
+
+            string selectIcon = metadata.Value.Icon.Replace("IconRole", "IconRoleSelect", StringComparison.Ordinal);
             return new GachaCardItem(itemId, name, rankType, GachaCardItemKind.Character,
-                $"{NanokaBaseUrl}/assets/zzz/{metadataIcon?.Replace("IconRole", "IconRoleSelect")}.webp",
-                $"{NanokaBaseUrl}/assets/zzz/{metadataIcon}.webp");
+                $"{NanokaBaseUrl}/assets/zzz/{selectIcon}.webp",
+                iconUrl);
         }
 
         return null;
@@ -204,7 +264,7 @@ public sealed class GachaCardAssetProvider
 
             using var document = await GetJsonDocumentAsync(ZZZLayoutUrl, cancellationToken);
             var layouts = new Dictionary<int, ZZZAgentLayout>();
-            if (document is not null)
+            if (document?.RootElement.ValueKind == JsonValueKind.Object)
             {
                 foreach (var property in document.RootElement.EnumerateObject())
                 {
@@ -224,8 +284,12 @@ public sealed class GachaCardAssetProvider
                     }
                 }
             }
-            _zzzLayouts = layouts;
-            return _zzzLayouts;
+            if (document is not null)
+            {
+                _zzzLayouts = layouts;
+                return _zzzLayouts;
+            }
+            return layouts;
         }
         finally
         {
@@ -235,16 +299,16 @@ public sealed class GachaCardAssetProvider
 
     public async Task<IReadOnlyList<int>> FindMissingItemIdsAsync(
         GameBiz gameBiz,
-        IEnumerable<int> itemIds,
+        IEnumerable<GachaCardPull> pulls,
+        bool isBeyond = false,
         CancellationToken cancellationToken = default)
     {
-        var ids = itemIds.Where(id => id > 0).Distinct().ToArray();
         var missing = new List<int>();
-        foreach (var id in ids)
+        foreach (var pull in pulls.Where(pull => pull.ItemId > 0).DistinctBy(pull => pull.ItemId))
         {
-            if (await ResolveItemAsync(gameBiz, id, string.Empty, 0, cancellationToken) is null)
+            if (await ResolveItemAsync(gameBiz, pull, isBeyond, cancellationToken) is null)
             {
-                missing.Add(id);
+                missing.Add(pull.ItemId);
             }
         }
         return missing;
@@ -256,7 +320,7 @@ public sealed class GachaCardAssetProvider
         CancellationToken cancellationToken)
     {
         using var document = await GetJsonDocumentAsync(url, cancellationToken);
-        if (document is null)
+        if (document?.RootElement.ValueKind != JsonValueKind.Array)
         {
             return null;
         }
@@ -271,34 +335,9 @@ public sealed class GachaCardAssetProvider
         return null;
     }
 
-    private async Task<GachaCardItemKind> ResolveZZZKindAsync(
+    private async Task<(GachaCardItemKind Kind, string Icon)?> FindZZZMetadataAsync(
         int itemId,
-        string name,
         CancellationToken cancellationToken)
-    {
-        var versions = await GetLiveVersionsAsync(cancellationToken);
-        if (!versions.TryGetValue("zzz", out var version))
-        {
-            return GachaCardItemKind.Character;
-        }
-
-        using var document = await GetJsonDocumentAsync(
-            $"{NanokaBaseUrl}/zzz/{version}/weapon.json",
-            cancellationToken);
-        if (document is not null)
-        {
-            foreach (var item in document.RootElement.EnumerateArray())
-            {
-                if (TryGetInt(item, "id", out var id) && id == itemId)
-                {
-                    return GachaCardItemKind.WEngine;
-                }
-            }
-        }
-        return GachaCardItemKind.Character;
-    }
-
-    private async Task<string?> ResolveZZZIconAsync(int itemId, CancellationToken cancellationToken)
     {
         var versions = await GetLiveVersionsAsync(cancellationToken);
         if (!versions.TryGetValue("zzz", out var version))
@@ -306,25 +345,19 @@ public sealed class GachaCardAssetProvider
             return null;
         }
 
-        foreach (var fileName in new[] { "character.json", "weapon.json" })
+        foreach (var (fileName, kind) in new[]
         {
-            using var document = await GetJsonDocumentAsync(
+            ("character.json", GachaCardItemKind.Character),
+            ("weapon.json", GachaCardItemKind.WEngine),
+        })
+        {
+            var item = await FindMetadataItemAsync(
                 $"{NanokaBaseUrl}/zzz/{version}/{fileName}",
+                itemId,
                 cancellationToken);
-            if (document is null)
+            if (item is not null && TryGetString(item.Value, "icon", out var icon))
             {
-                continue;
-            }
-
-            foreach (var item in document.RootElement.EnumerateArray())
-            {
-                if (TryGetInt(item, "id", out var id) && id == itemId)
-                {
-                    if (TryGetString(item, "icon", out var icon))
-                    {
-                        return icon;
-                    }
-                }
+                return (kind, icon);
             }
         }
         return null;
@@ -390,55 +423,67 @@ public sealed class GachaCardAssetProvider
         return $"{NanokaBaseUrl}/assets/gi/{Uri.EscapeDataString(icon)}.webp";
     }
 
-    private static bool GetFlag(JsonElement root, params string[] names)
+    private static FeatureFlagState GetFlag(JsonElement root, string name)
     {
-        foreach (var name in names)
+        if (!TryGetProperty(root, "featureFlags", out var flags) ||
+            !TryGetProperty(flags, name, out var entries))
         {
-            if (TryGetFlag(root, name, out var value))
-            {
-                return value;
-            }
+            return new FeatureFlagState(true, null);
         }
 
-        if (root.ValueKind == JsonValueKind.Object &&
-            root.TryGetProperty("gacha_card", out var gachaCard))
+        var isDisabled = false;
+        var reasons = new List<string>();
+        if (entries.ValueKind == JsonValueKind.Array)
         {
-            foreach (var name in names)
+            foreach (var entry in entries.EnumerateArray())
             {
-                if (TryGetFlag(gachaCard, name, out var value))
+                ReadFlagEntry(entry, ref isDisabled, reasons);
+            }
+        }
+        else
+        {
+            ReadFlagEntry(entries, ref isDisabled, reasons);
+        }
+
+        return new FeatureFlagState(!isDisabled, isDisabled && reasons.Count > 0
+            ? string.Join(Environment.NewLine, reasons)
+            : null);
+    }
+
+    private static void ReadFlagEntry(JsonElement entry, ref bool isDisabled, List<string> reasons)
+    {
+        if (!TryGetProperty(entry, "disable", out var disabled) ||
+            disabled.ValueKind != JsonValueKind.True)
+        {
+            return;
+        }
+
+        isDisabled = true;
+        if (TryGetProperty(entry, "reason", out var reason) &&
+            reason.ValueKind == JsonValueKind.String &&
+            !string.IsNullOrWhiteSpace(reason.GetString()))
+        {
+            reasons.Add(reason.GetString()!);
+        }
+    }
+
+    private static bool TryGetProperty(JsonElement element, string propertyName, out JsonElement value)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (property.Name.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
                 {
-                    return value;
+                    value = property.Value;
+                    return true;
                 }
             }
         }
-        return true;
-    }
 
-    private static bool TryGetFlag(JsonElement root, string name, out bool value)
-    {
-        value = true;
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            return false;
-        }
-
-        foreach (var property in root.EnumerateObject())
-        {
-            if (!property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-            if (property.Value.ValueKind == JsonValueKind.True)
-            {
-                value = true;
-                return true;
-            }
-            if (property.Value.ValueKind == JsonValueKind.False)
-            {
-                value = false;
-                return true;
-            }
-        }
+        value = default;
         return false;
     }
+
+    private readonly record struct FeatureFlagState(bool Enabled, string? DisabledReason);
 }
