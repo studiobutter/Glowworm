@@ -47,6 +47,16 @@
         <StackPanel HorizontalAlignment="Right"
                     Orientation="Horizontal"
                     Spacing="16">
+            <Button x:Name="Button_GachaCard"
+                    Width="32"
+                    Height="32"
+                    Padding="0"
+                    IsEnabled="False"
+                    AutomationProperties.Name="Gacha Card"
+                    ToolTipService.ToolTip="Gacha Card">
+                <FontIcon FontSize="16"
+                          Glyph="&#xE72D;" />
+            </Button>
             <!--  Uid List  -->
             <ComboBox Name="ComboBox_Uid"
                       MinWidth="140"
