@@ -407,3 +407,4 @@ FodyWeavers.xsd
 
 ann/
 dev/
+*.lscache
