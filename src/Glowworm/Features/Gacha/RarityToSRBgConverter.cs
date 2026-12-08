@@ -6,11 +6,11 @@ namespace Glowworm.Features.Gacha;
 internal partial class RarityToSRBgConverter : IValueConverter
 {
 
-    private const string Rarity1Background = "ms-appx:///Assets/FrameIconRarity01.png";
-    private const string Rarity2Background = "ms-appx:///Assets/FrameIconRarity02.png";
-    private const string Rarity3Background = "ms-appx:///Assets/FrameIconRarity03.png";
-    private const string Rarity4Background = "ms-appx:///Assets/FrameIconRarity04.png";
-    private const string Rarity5Background = "ms-appx:///Assets/FrameIconRarity05.png";
+    private const string Rarity1Background = "ms-appx:///Assets/Gacha/hkrpg/FrameIconRarity01.png";
+    private const string Rarity2Background = "ms-appx:///Assets/Gacha/hkrpg/FrameIconRarity02.png";
+    private const string Rarity3Background = "ms-appx:///Assets/Gacha/hkrpg/FrameIconRarity03.png";
+    private const string Rarity4Background = "ms-appx:///Assets/Gacha/hkrpg/FrameIconRarity04.png";
+    private const string Rarity5Background = "ms-appx:///Assets/Gacha/hkrpg/FrameIconRarity05.png";
     private const string TransparentBackground = "ms-appx:///Assets/Transparent.png";
 
     public object Convert(object value, Type targetType, object parameter, string language)
