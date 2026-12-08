@@ -1,0 +1,44 @@
+namespace Glowworm.Features.GachaCard.Models;
+
+/// <summary>
+/// Configuration options controlling how a Gacha Card payload is constructed.
+/// </summary>
+public class GachaCardOptions
+{
+    public GachaCardGame Game { get; set; }
+
+    public long Uid { get; set; }
+
+    public int GachaType { get; set; }
+
+    /// <summary>
+    /// Optional explicit language code (e.g., "en-us", "zh-cn", "ja-jp", "ko-kr").
+    /// Defaults to AppConfig.Language when null/empty.
+    /// </summary>
+    public string? Language { get; set; }
+
+    public bool ShowUid { get; set; } = true;
+
+    public bool ShowProfilePicture { get; set; } = true;
+
+    public string? Username { get; set; }
+
+    public string? ProfileAvatarSource { get; set; }
+
+    public string? CustomFontFamily { get; set; }
+
+    /// <summary>
+    /// When true for Genshin characters, uses AvatarIcon_Side instead of AvatarIcon for small icons.
+    /// </summary>
+    public bool PreferGenshinSideIcons { get; set; } = true;
+
+    /// <summary>
+    /// Preferred Snap.Metadata source for Genshin Miliastra Wonderland.
+    /// </summary>
+    public BeyondMetadataSource BeyondMetadataSource { get; set; } = BeyondMetadataSource.GitHub;
+
+    /// <summary>
+    /// Whether to prefetch/resolve image URLs into local FileCache paths while building the card data.
+    /// </summary>
+    public bool ResolveLocalAssets { get; set; } = true;
+}

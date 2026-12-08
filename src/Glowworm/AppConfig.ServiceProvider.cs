@@ -9,6 +9,7 @@ using Glowworm.Features.Announcement;
 using Glowworm.Features.Database;
 using Glowworm.Features.Gacha;
 using Glowworm.Features.Gacha.UIGF;
+using Glowworm.Features.GachaCard.Services;
 using Glowworm.Features.Screenshot;
 using Glowworm.Features.Update;
 using System;
@@ -62,6 +63,11 @@ public static partial class AppConfig
             sc.AddSingleton<UIGFGachaService>();
             sc.AddSingleton<GenshinBeyondGachaClient>();
             sc.AddSingleton<GenshinBeyondGachaService>();
+
+            sc.AddSingleton<IGachaDataProvider, DatabaseGachaDataProvider>();
+            sc.AddSingleton<GachaCardConfigService>();
+            sc.AddSingleton<GachaMetadataService>();
+            sc.AddSingleton<GachaCardService>();
 
             sc.AddSingleton<UpdateService>();
 

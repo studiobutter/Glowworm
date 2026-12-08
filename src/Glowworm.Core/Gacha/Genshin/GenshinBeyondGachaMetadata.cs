@@ -69,14 +69,18 @@ public static class GenshinBeyondGachaMetadata
 
     public static string GetMetadataUrl(GameBiz gameBiz, string? language)
     {
-        var urlTemplate = gameBiz.IsChinaServer() || gameBiz.IsBilibiliServer
-            ? ChinaUrlTemplate
-            : GlobalUrlTemplate;
+        return GetMetadataUrls(gameBiz.IsChinaServer() || gameBiz.IsBilibiliServer, language)[0];
+    }
 
-        return string.Format(
-            System.Globalization.CultureInfo.InvariantCulture,
-            urlTemplate,
-            GetLanguageCode(language));
+    /// <summary>
+    /// Returns the ordered BeyondItem metadata URLs (primary first, mirror second).
+    /// </summary>
+    public static IReadOnlyList<string> GetMetadataUrls(bool preferGitCode, string? language)
+    {
+        var code = GetLanguageCode(language);
+        var github = string.Format(System.Globalization.CultureInfo.InvariantCulture, GlobalUrlTemplate, code);
+        var gitcode = string.Format(System.Globalization.CultureInfo.InvariantCulture, ChinaUrlTemplate, code);
+        return preferGitCode ? [gitcode, github] : [github, gitcode];
     }
 
     public static string GetGachaApiLanguage(string? language)
