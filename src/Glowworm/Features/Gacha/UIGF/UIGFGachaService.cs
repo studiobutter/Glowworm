@@ -109,7 +109,7 @@ internal class UIGFGachaService
             var display = new GachaUidArchiveDisplay
             {
                 Game = GameBiz.hk4e,
-                GameIcon = "ms-appx:///Assets/icon_ys.jpg",
+                GameIcon = "ms-appx:///Assets/icons/icon_ys.jpg",
                 Uid = uid,
                 Count = displayCount,
                 LastItemGachaType = lastGachaType,
@@ -134,7 +134,7 @@ internal class UIGFGachaService
             var display = new GachaUidArchiveDisplay
             {
                 Game = GameBiz.hkrpg,
-                GameIcon = "ms-appx:///Assets/icon_sr.jpg",
+                GameIcon = "ms-appx:///Assets/icons/icon_sr.jpg",
                 Uid = uid,
                 Count = count,
                 LastItemGachaType = ((StarRailGachaType)lastItem.GachaType).ToLocalization(),
@@ -159,7 +159,7 @@ internal class UIGFGachaService
             var display = new GachaUidArchiveDisplay
             {
                 Game = GameBiz.nap,
-                GameIcon = "ms-appx:///Assets/icon_zzz.jpg",
+                GameIcon = "ms-appx:///Assets/icons/icon_zzz.jpg",
                 Uid = uid,
                 Count = count,
                 LastItemGachaType = ((ZZZGachaType)lastItem.GachaType).ToLocalization(),
@@ -312,7 +312,7 @@ internal class UIGFGachaService
                 GachaUidArchiveDisplay archive = new()
                 {
                     Game = GameBiz.hk4e,
-                    GameIcon = "ms-appx:///Assets/icon_ys.jpg",
+                    GameIcon = "ms-appx:///Assets/icons/icon_ys.jpg",
                     Uid = item.Uid,
                     hke4List = item.List,
                     Count = item.List.Count,
@@ -339,7 +339,7 @@ internal class UIGFGachaService
                 GachaUidArchiveDisplay archive = new()
                 {
                     Game = GameBiz.hkrpg,
-                    GameIcon = "ms-appx:///Assets/icon_sr.jpg",
+                    GameIcon = "ms-appx:///Assets/icons/icon_sr.jpg",
                     Uid = item.Uid,
                     hkrpgList = item.List,
                     Count = item.List.Count,
@@ -359,7 +359,7 @@ internal class UIGFGachaService
                 GachaUidArchiveDisplay archive = new()
                 {
                     Game = GameBiz.nap,
-                    GameIcon = "ms-appx:///Assets/icon_zzz.jpg",
+                    GameIcon = "ms-appx:///Assets/icons/icon_zzz.jpg",
                     Uid = item.Uid,
                     napList = item.List,
                     Count = item.List.Count,
