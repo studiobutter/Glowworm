@@ -6,9 +6,9 @@ namespace Glowworm.Features.Gacha;
 internal partial class RarityToZZZIconConverter : IValueConverter
 {
 
-    private const string Rarity2Background = "ms-appx:///Assets/B_Level_S.png";
-    private const string Rarity3Background = "ms-appx:///Assets/A_Level_S.png";
-    private const string Rarity4Background = "ms-appx:///Assets/S_Level_S.png";
+    private const string Rarity2Background = "ms-appx:///Assets/Gacha/B_Level_S.png";
+    private const string Rarity3Background = "ms-appx:///Assets/Gacha/A_Level_S.png";
+    private const string Rarity4Background = "ms-appx:///Assets/Gacha/S_Level_S.png";
     private const string TransparentBackground = "ms-appx:///Assets/Transparent.png";
 
 
