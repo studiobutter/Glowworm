@@ -29,7 +29,7 @@ namespace Glowworm.Language {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Lang() {
+        public Lang() {
         }
         
         /// <summary>
@@ -88,15 +88,6 @@ namespace Glowworm.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An unknown issue occurred during initialization..
-        /// </summary>
-        public static string AppConfig_AnUnknownIssueOccurredDuringInitialization {
-            get {
-                return ResourceManager.GetString("AppConfig_AnUnknownIssueOccurredDuringInitialization", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to No announcements.
         /// </summary>
         public static string Announcement_Empty {
@@ -104,16 +95,7 @@ namespace Glowworm.Language {
                 return ResourceManager.GetString("Announcement_Empty", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Couldn't load announcements. Check your connection and try again.
-        /// </summary>
-        public static string Announcement_LoadFailed {
-            get {
-                return ResourceManager.GetString("Announcement_LoadFailed", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Last updated {0}.
         /// </summary>
@@ -122,13 +104,31 @@ namespace Glowworm.Language {
                 return ResourceManager.GetString("Announcement_LastUpdated", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn&apos;t load announcements. Check your connection and try again..
+        /// </summary>
+        public static string Announcement_LoadFailed {
+            get {
+                return ResourceManager.GetString("Announcement_LoadFailed", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Announcements.
         /// </summary>
         public static string Announcement_Title {
             get {
                 return ResourceManager.GetString("Announcement_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An unknown issue occurred during initialization..
+        /// </summary>
+        public static string AppConfig_AnUnknownIssueOccurredDuringInitialization {
+            get {
+                return ResourceManager.GetString("AppConfig_AnUnknownIssueOccurredDuringInitialization", resourceCulture);
             }
         }
         
@@ -218,8 +218,7 @@ namespace Glowworm.Language {
         /// </summary>
         public static string CloudGameGachaWindow_OpenTheGachaRecordsPageInGameAndThenClickTheButtonOnTheRight {
             get {
-                return ResourceManager.GetString("CloudGameGachaWindow_OpenTheGachaRecordsPageInGameAndThenClickTheButtonOnTheRight" +
-                        "", resourceCulture);
+                return ResourceManager.GetString("CloudGameGachaWindow_OpenTheGachaRecordsPageInGameAndThenClickTheButtonOnTheRight", resourceCulture);
             }
         }
         
@@ -2001,8 +2000,7 @@ namespace Glowworm.Language {
         /// </summary>
         public static string ScreenshotFolderManageDialog_ImagesFromTheFollowingFoldersWillBeDisplayedInTheGallery {
             get {
-                return ResourceManager.GetString("ScreenshotFolderManageDialog_ImagesFromTheFollowingFoldersWillBeDisplayedInTheGal" +
-                        "lery", resourceCulture);
+                return ResourceManager.GetString("ScreenshotFolderManageDialog_ImagesFromTheFollowingFoldersWillBeDisplayedInTheGallery", resourceCulture);
             }
         }
         
@@ -2119,8 +2117,7 @@ namespace Glowworm.Language {
         /// </summary>
         public static string ScreenshotSetting_HighQualityAVIFAndJPEGXLImageFormatsSaveApproximately85OfStorageSpace {
             get {
-                return ResourceManager.GetString("ScreenshotSetting_HighQualityAVIFAndJPEGXLImageFormatsSaveApproximately85OfStorag" +
-                        "eSpace", resourceCulture);
+                return ResourceManager.GetString("ScreenshotSetting_HighQualityAVIFAndJPEGXLImageFormatsSaveApproximately85OfStorageSpace", resourceCulture);
             }
         }
         
@@ -2143,10 +2140,7 @@ namespace Glowworm.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The screenshot feature captures the currently running game. If multiple games are running, the most recently focused game will be selected. Note the following limitations:
-        ///• Minimized game windows cannot be captured.
-        ///• Parts of the game window that extend beyond the screen will not be included.
-        ///• In rare cases, a non-game window may be captured instead..
+        ///   Looks up a localized string similar to The screenshot feature captures the currently running game. If multiple games are running, the most recently focused game will be selected. Note the following limitations: • Minimized game windows cannot be captured. • Parts of the game window that extend beyond the screen will not be included. • In rare cases, a non-game window may be captured instead..
         /// </summary>
         public static string ScreenshotSetting_ScreenshotFetureDescAndLimit {
             get {
@@ -2164,9 +2158,7 @@ namespace Glowworm.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to On Windows 10, the screenshot feature has the following additional limitations:
-        ///• A colored border may appear around the game window during capture.
-        ///• The mouse pointer cannot be hidden..
+        ///   Looks up a localized string similar to On Windows 10, the screenshot feature has the following additional limitations: • A colored border may appear around the game window during capture. • The mouse pointer cannot be hidden..
         /// </summary>
         public static string ScreenshotSetting_ScreenshotWin10Limit {
             get {
