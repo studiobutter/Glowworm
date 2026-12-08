@@ -437,7 +437,7 @@
                                     <sc:CachedImage Width="80"
                                                     Height="80"
                                                     VerticalAlignment="Top"
-                                                    Source="ms-appx:///Assets/ZZZ_AvatarCard_Background.png"/>
+                                                    Source="ms-appx:///Assets/Gacha/ZZZ_AvatarCard_Background.png"/>
                                     <sc:CachedImage Width="80"
                                                     Height="80"
                                                     HorizontalAlignment="Center"

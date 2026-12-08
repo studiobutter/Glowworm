@@ -33,11 +33,11 @@ public static partial class AppConfig
     #region Emoji
 
 
-    public static Uri EmojiPaimon = new Uri("ms-appx:///Assets/UI_EmotionIcon5.png");
+    public static Uri EmojiPaimon = new Uri("ms-appx:///Assets/UI/UI_EmotionIcon5.png");
 
-    public static Uri EmojiPom = new Uri("ms-appx:///Assets/20008.png");
+    public static Uri EmojiPom = new Uri("ms-appx:///Assets/UI/20008.png");
 
-    public static Uri EmojiBangboo = new Uri("ms-appx:///Assets/pamu.db6c2c7b.png");
+    public static Uri EmojiBangboo = new Uri("ms-appx:///Assets/UI/pamu.db6c2c7b.png");
 
 
     #endregion

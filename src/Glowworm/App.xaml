@@ -16,9 +16,9 @@
             <!--  Other app resources here  -->
 
             <!--  Image  -->
-            <BitmapImage x:Key="EmojiPaimon" UriSource="ms-appx:///Assets/UI_EmotionIcon5.png" />
-            <BitmapImage x:Key="EmojiPom" UriSource="ms-appx:///Assets/20008.png" />
-            <BitmapImage x:Key="EmojiBangboo" UriSource="ms-appx:///Assets/pamu.db6c2c7b.png" />
+            <BitmapImage x:Key="EmojiPaimon" UriSource="ms-appx:///Assets/UI/UI_EmotionIcon5.png" />
+            <BitmapImage x:Key="EmojiPom" UriSource="ms-appx:///Assets/UI/20008.png" />
+            <BitmapImage x:Key="EmojiBangboo" UriSource="ms-appx:///Assets/UI/pamu.db6c2c7b.png" />
 
             <!--  Shadow  -->
             <ThemeShadow x:Key="ThemeShadow" />
