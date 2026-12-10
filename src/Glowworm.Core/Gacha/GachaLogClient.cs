@@ -395,12 +395,12 @@ public abstract class GachaLogClient
         ZZZGachaWiki wiki;
         if (gameBiz.IsChinaServer() && lang is "zh-cn")
         {
-            const string url = $"https://starward-static.scighost.com/metadata/game-assets/zzz/gacha/ZZZGachaInfo.nap_cn.zh-cn.json"; // DO NOT CHANGE
+            const string url = $"https://starward-static.scighost.com/game-assets/zzz/gacha/ZZZGachaInfo.nap_cn.zh-cn.json"; // DO NOT CHANGE
             wiki = await CommonGetAsync<ZZZGachaWiki>(url, cancellationToken);
         }
         else
         {
-            string url = $"https://starward-static.scighost.com/metadata/game-assets/zzz/gacha/ZZZGachaInfo.nap_global.{lang}.json"; // DO NOT CHANGE
+            string url = $"https://starward-static.scighost.com/game-assets/zzz/gacha/ZZZGachaInfo.nap_global.{lang}.json"; // DO NOT CHANGE
             wiki = await CommonGetAsync<ZZZGachaWiki>(url, cancellationToken);
         }
         if (string.IsNullOrWhiteSpace(wiki.Language))
