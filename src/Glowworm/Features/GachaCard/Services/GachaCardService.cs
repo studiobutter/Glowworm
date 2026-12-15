@@ -16,15 +16,18 @@ public sealed class GachaCardService
 {
     private readonly GachaCardConfigService _configService;
     private readonly GachaMetadataService _metadataService;
+    private readonly ProfileAvatarService _profileAvatarService;
     private readonly ILogger<GachaCardService> _logger;
 
     public GachaCardService(
         GachaCardConfigService configService,
         GachaMetadataService metadataService,
+        ProfileAvatarService profileAvatarService,
         ILogger<GachaCardService> logger)
     {
         _configService = configService;
         _metadataService = metadataService;
+        _profileAvatarService = profileAvatarService;
         _logger = logger;
     }
 
@@ -101,14 +104,41 @@ public sealed class GachaCardService
         var missingIds = await missingIdsTask.ConfigureAwait(false);
         var flagStatus = await flagTask.ConfigureAwait(false);
 
+        string? username = options.Username;
+        string? avatarSource = options.ProfileAvatarSource;
+        string? avatarLocalPath = null;
+
+        if (options.UseUidProfileLookup &&
+            (string.IsNullOrWhiteSpace(username) || (options.ShowProfilePicture && string.IsNullOrWhiteSpace(avatarSource))))
+        {
+            var enkaProfile = await _profileAvatarService.TryLookupUidProfileAsync(options.Game, options.Uid, cancellationToken).ConfigureAwait(false);
+            if (enkaProfile is not null)
+            {
+                if (string.IsNullOrWhiteSpace(username))
+                {
+                    username = enkaProfile.Nickname;
+                }
+                if (options.ShowProfilePicture && string.IsNullOrWhiteSpace(avatarSource))
+                {
+                    avatarSource = enkaProfile.AvatarUrl;
+                }
+            }
+        }
+
+        if (options.ShowProfilePicture && options.ResolveLocalAssets && !string.IsNullOrWhiteSpace(avatarSource))
+        {
+            avatarLocalPath = await _profileAvatarService.ResolveAvatarLocalPathAsync(avatarSource, cancellationToken).ConfigureAwait(false);
+        }
+
         return new GachaCardData
         {
             Game = options.Game,
             Uid = options.Uid,
             ShowUid = options.ShowUid,
             ShowProfilePicture = options.ShowProfilePicture,
-            Username = options.Username,
-            ProfileAvatarSource = options.ProfileAvatarSource,
+            Username = username,
+            ProfileAvatarSource = avatarSource,
+            ProfileAvatarLocalPath = avatarLocalPath,
             CustomFontFamily = options.CustomFontFamily,
             BannerType = normalizedBanner,
             BannerName = GachaCardRecordCalculator.GetBannerDisplayName(options.Game, normalizedBanner),

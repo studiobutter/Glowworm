@@ -25,6 +25,12 @@ public class GachaCardOptions
 
     public string? ProfileAvatarSource { get; set; }
 
+    /// <summary>
+    /// When true and an Enka profile provider is available, falls back to UID lookup
+    /// when Username or ProfileAvatarSource is not explicitly specified.
+    /// </summary>
+    public bool UseUidProfileLookup { get; set; } = false;
+
     public string? CustomFontFamily { get; set; }
 
     /// <summary>

@@ -67,6 +67,8 @@ public static partial class AppConfig
             sc.AddSingleton<IGachaDataProvider, DatabaseGachaDataProvider>();
             sc.AddSingleton<GachaCardConfigService>();
             sc.AddSingleton<GachaMetadataService>();
+            sc.AddSingleton<IEnkaProfileProvider, NullEnkaProfileProvider>();
+            sc.AddSingleton<ProfileAvatarService>();
             sc.AddSingleton<GachaCardService>();
 
             sc.AddSingleton<UpdateService>();
