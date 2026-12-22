@@ -105,14 +105,34 @@ public static class GachaCardGameExtensions
     public static int GetRecentPullLimit(this GachaCardGame game) => game == GachaCardGame.ZZZ ? 4 : 5;
 
     /// <summary>
-    /// Returns whether the banner has 50/50 or UP guarantee mechanics.
+    /// Returns whether the banner has 50/50 or 75/25 guarantee mechanics.
     /// </summary>
     public static bool IsRateUpBanner(this GachaCardGame game, int gachaType) => game switch
     {
         GachaCardGame.Genshin => gachaType is GenshinGachaType.CharacterEventWish or GenshinGachaType.CharacterEventWish_2 or GenshinGachaType.WeaponEventWish or GenshinGachaType.ChronicledWish,
         GachaCardGame.StarRail => gachaType is StarRailGachaType.CharacterEventWarp or StarRailGachaType.LightConeEventWarp or StarRailGachaType.CharacterCollaborationWarp or StarRailGachaType.LightConeCollaborationWarp,
-        GachaCardGame.ZZZ => gachaType is ZZZGachaType.ExclusiveChannel or ZZZGachaType.WEngineChannel or ZZZGachaType.BangbooChannel or ZZZGachaType.ExclusiveRescreening or ZZZGachaType.WEngineReverberation,
+        GachaCardGame.ZZZ => gachaType is ZZZGachaType.ExclusiveChannel or ZZZGachaType.WEngineChannel or ZZZGachaType.ExclusiveRescreening or ZZZGachaType.WEngineReverberation,
         GachaCardGame.GenshinBeyond => gachaType != 1000,
         _ => false,
+    };
+
+    /// <summary>
+    /// Returns whether the rate-up banner uses 75/25 odds instead of 50/50.
+    /// </summary>
+    public static bool IsSeventyFiveTwentyFiveBanner(this GachaCardGame game, int gachaType) => game switch
+    {
+        GachaCardGame.Genshin => gachaType == GenshinGachaType.WeaponEventWish,
+        GachaCardGame.StarRail => gachaType is StarRailGachaType.LightConeEventWarp or StarRailGachaType.LightConeCollaborationWarp,
+        GachaCardGame.ZZZ => gachaType is ZZZGachaType.WEngineChannel or ZZZGachaType.WEngineReverberation,
+        _ => false,
+    };
+
+    public static string GetDisplayName(this GachaCardGame game) => game switch
+    {
+        GachaCardGame.Genshin => "Genshin Impact",
+        GachaCardGame.StarRail => "Honkai: Star Rail",
+        GachaCardGame.ZZZ => "Zenless Zone Zero",
+        GachaCardGame.GenshinBeyond => "Miliastra Wonderland",
+        _ => game.ToString(),
     };
 }

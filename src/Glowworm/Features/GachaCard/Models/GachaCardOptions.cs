@@ -47,4 +47,14 @@ public class GachaCardOptions
     /// Whether to prefetch/resolve image URLs into local FileCache paths while building the card data.
     /// </summary>
     public bool ResolveLocalAssets { get; set; } = true;
+
+    public GachaCardBackgroundMode BackgroundMode { get; set; } = GachaCardBackgroundMode.Gradient;
+
+    public bool UseSystemColor { get; set; } = false;
+
+    public string BackgroundColor1 { get; set; } = "#0F1464";
+
+    public string BackgroundColor2 { get; set; } = "#151A38";
+
+    public string BackgroundColor3 { get; set; } = "#566ECE";
 }

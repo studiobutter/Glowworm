@@ -47,6 +47,16 @@
         <StackPanel HorizontalAlignment="Right"
                     Orientation="Horizontal"
                     Spacing="16">
+            <!--  Share Card  -->
+            <Button x:Name="Button_ShareCard"
+                    Width="32"
+                    Height="32"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind OpenGachaCardWindowCommand}"
+                    ToolTipService.ToolTip="Generate Gacha Card">
+                <FontIcon FontSize="14" Glyph="&#xE72D;" />
+            </Button>
             <!--  Uid List  -->
             <ComboBox Name="ComboBox_Uid"
                       MinWidth="140"

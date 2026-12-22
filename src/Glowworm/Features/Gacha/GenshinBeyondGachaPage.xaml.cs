@@ -669,6 +669,14 @@ public sealed partial class GenshinBeyondGachaPage : PageBase
         SplitView_Content.IsPaneOpen = true;
     }
 
+    [RelayCommand]
+    private void OpenGachaCardWindow()
+    {
+        new Glowworm.Features.GachaCard.Views.GachaCardWindow(
+            Glowworm.Features.GachaCard.Models.GachaCardGame.GenshinBeyond,
+            SelectUid).Activate();
+    }
+
 
     private void Segmented_GachaItemList1000_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

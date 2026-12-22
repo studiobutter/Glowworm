@@ -70,6 +70,7 @@ public static partial class AppConfig
             sc.AddSingleton<IEnkaProfileProvider, NullEnkaProfileProvider>();
             sc.AddSingleton<ProfileAvatarService>();
             sc.AddSingleton<GachaCardService>();
+            sc.AddSingleton<GachaCardRendererService>();
 
             sc.AddSingleton<UpdateService>();
 

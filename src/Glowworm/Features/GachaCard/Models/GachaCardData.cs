@@ -3,6 +3,34 @@ using System.Collections.Generic;
 
 namespace Glowworm.Features.GachaCard.Models;
 
+public enum GachaCardBackgroundMode
+{
+    Gradient = 0,
+    Solid = 1,
+}
+
+public enum GachaCardResolution
+{
+    P1440 = 0,
+    P1080 = 1,
+    P720 = 2,
+}
+
+public enum GachaCardExportFormat
+{
+    Png = 0,
+    Jpeg = 1,
+    Webp = 2,
+}
+
+public enum GachaPullOutcome
+{
+    Standard = 0,
+    FiftyFiftyWon = 1,
+    FiftyFiftyLost = 2,
+    Guaranteed = 3,
+}
+
 /// <summary>
 /// Normalized gacha record consumed by IGachaDataProvider implementations.
 /// </summary>
@@ -71,6 +99,8 @@ public class GachaCardPullItem
 
     public bool IsUp { get; set; }
 
+    public GachaPullOutcome Outcome { get; set; }
+
     public bool IsCharacter { get; set; }
 
     public bool IsWeapon { get; set; }
@@ -138,6 +168,18 @@ public class GachaCardData
     public int MidRarityRank { get; set; }
 
     public GachaNextPityStatus NextPityStatus { get; set; }
+
+    public bool IsSeventyFiveTwentyFive { get; set; }
+
+    public GachaCardBackgroundMode BackgroundMode { get; set; } = GachaCardBackgroundMode.Gradient;
+
+    public bool UseSystemColor { get; set; }
+
+    public string BackgroundColor1 { get; set; } = "#0F1464";
+
+    public string BackgroundColor2 { get; set; } = "#151A38";
+
+    public string BackgroundColor3 { get; set; } = "#566ECE";
 
     public int TopRarityCount { get; set; }
 

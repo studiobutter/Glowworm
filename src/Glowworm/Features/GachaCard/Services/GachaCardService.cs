@@ -34,6 +34,7 @@ public sealed class GachaCardService
     public async Task<GachaCardData> BuildCardDataAsync(
         IGachaDataProvider dataProvider,
         GachaCardOptions options,
+        IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dataProvider);
@@ -45,6 +46,7 @@ public sealed class GachaCardService
 
         options.Language = effectiveLang;
 
+        progress?.Report("Loading banner records...");
         var flagTask = _configService.GetGameFlagStatusAsync(options.Game, cancellationToken: cancellationToken);
         var records = dataProvider.GetBannerRecords(options.Game, options.Uid, options.GachaType);
         int lifetimePulls = dataProvider.GetLifetimePullCount(options.Game, options.Uid);
@@ -54,8 +56,10 @@ public sealed class GachaCardService
         int midRank = options.Game.GetMidRarityRank(normalizedBanner);
         int maxPity = options.Game.GetMaxPity(normalizedBanner);
         int recentLimit = options.Game.GetRecentPullLimit();
+        bool isRateUpBanner = options.Game.IsRateUpBanner(normalizedBanner);
 
         var topPullsAsc = records.Where(x => x.RankType == topRank).ToList();
+        var outcomesById = ComputePullOutcomes(isRateUpBanner, topPullsAsc);
         int topCount = topPullsAsc.Count;
         int topUpCount = topPullsAsc.Count(x => x.IsUp);
         int midCount = records.Count(x => x.RankType == midRank);
@@ -87,17 +91,32 @@ public sealed class GachaCardService
         GachaNextPityStatus nextPityStatus = ResolveNextPityStatus(options.Game, normalizedBanner, topPullsAsc);
 
         var recentSource = topPullsAsc.AsEnumerable().Reverse().Take(recentLimit).ToList();
+        progress?.Report("Resolving metadata...");
         var missingIdsTask = _metadataService.FindMissingMetadataIdsAsync(
             options.Game,
             records.Select(x => x.ItemId),
             options,
             cancellationToken);
 
-        var resolvedTasks = recentSource.Select(r => BuildPullItemAsync(options.Game, r, topRank, options, includeSplash: false, cancellationToken)).ToList();
+        progress?.Report("Caching images...");
+        var resolvedTasks = recentSource.Select(r => BuildPullItemAsync(
+            options.Game,
+            r,
+            outcomesById.GetValueOrDefault(r.Id, GachaPullOutcome.Standard),
+            options,
+            includeSplash: false,
+            cancellationToken)).ToList();
+
         GachaCardPullItem? featuredPull = null;
         if (recentSource.Count > 0)
         {
-            featuredPull = await BuildPullItemAsync(options.Game, recentSource[0], topRank, options, includeSplash: true, cancellationToken).ConfigureAwait(false);
+            featuredPull = await BuildPullItemAsync(
+                options.Game,
+                recentSource[0],
+                outcomesById.GetValueOrDefault(recentSource[0].Id, GachaPullOutcome.Standard),
+                options,
+                includeSplash: true,
+                cancellationToken).ConfigureAwait(false);
         }
 
         var recentPulls = (await Task.WhenAll(resolvedTasks).ConfigureAwait(false)).ToList();
@@ -111,6 +130,7 @@ public sealed class GachaCardService
         if (options.UseUidProfileLookup &&
             (string.IsNullOrWhiteSpace(username) || (options.ShowProfilePicture && string.IsNullOrWhiteSpace(avatarSource))))
         {
+            progress?.Report("Querying user...");
             var enkaProfile = await _profileAvatarService.TryLookupUidProfileAsync(options.Game, options.Uid, cancellationToken).ConfigureAwait(false);
             if (enkaProfile is not null)
             {
@@ -127,6 +147,7 @@ public sealed class GachaCardService
 
         if (options.ShowProfilePicture && options.ResolveLocalAssets && !string.IsNullOrWhiteSpace(avatarSource))
         {
+            progress?.Report("Caching profile avatar...");
             avatarLocalPath = await _profileAvatarService.ResolveAvatarLocalPathAsync(avatarSource, cancellationToken).ConfigureAwait(false);
         }
 
@@ -149,6 +170,12 @@ public sealed class GachaCardService
             TopRarityRank = topRank,
             MidRarityRank = midRank,
             NextPityStatus = nextPityStatus,
+            IsSeventyFiveTwentyFive = options.Game.IsSeventyFiveTwentyFiveBanner(normalizedBanner),
+            BackgroundMode = options.BackgroundMode,
+            UseSystemColor = options.UseSystemColor,
+            BackgroundColor1 = options.BackgroundColor1,
+            BackgroundColor2 = options.BackgroundColor2,
+            BackgroundColor3 = options.BackgroundColor3,
             TopRarityCount = topCount,
             TopRarityUpCount = topUpCount,
             MidRarityCount = midCount,
@@ -167,7 +194,7 @@ public sealed class GachaCardService
     private async Task<GachaCardPullItem> BuildPullItemAsync(
         GachaCardGame game,
         GachaCardRecord record,
-        int topRank,
+        GachaPullOutcome outcome,
         GachaCardOptions options,
         bool includeSplash,
         CancellationToken cancellationToken)
@@ -189,6 +216,7 @@ public sealed class GachaCardService
             Time = record.Time,
             HasUpItem = record.HasUpItem,
             IsUp = record.IsUp,
+            Outcome = outcome,
             IsCharacter = metadata?.IsCharacter ?? false,
             IsWeapon = metadata?.IsWeapon ?? false,
             IsBangboo = metadata?.IsBangboo ?? false,
@@ -260,5 +288,43 @@ public sealed class GachaCardService
         }
 
         return lastTop.IsUp ? GachaNextPityStatus.FiftyFifty : GachaNextPityStatus.Guaranteed;
+    }
+
+    private static Dictionary<long, GachaPullOutcome> ComputePullOutcomes(
+        bool isRateUpBanner,
+        List<GachaCardRecord> topPullsAsc)
+    {
+        var outcomes = new Dictionary<long, GachaPullOutcome>(topPullsAsc.Count);
+        if (!isRateUpBanner)
+        {
+            foreach (var pull in topPullsAsc)
+            {
+                outcomes[pull.Id] = GachaPullOutcome.Standard;
+            }
+            return outcomes;
+        }
+
+        bool nextGuaranteed = false;
+        foreach (var pull in topPullsAsc)
+        {
+            if (!pull.HasUpItem)
+            {
+                outcomes[pull.Id] = GachaPullOutcome.Standard;
+                continue;
+            }
+
+            if (!pull.IsUp)
+            {
+                outcomes[pull.Id] = GachaPullOutcome.FiftyFiftyLost;
+                nextGuaranteed = true;
+            }
+            else
+            {
+                outcomes[pull.Id] = nextGuaranteed ? GachaPullOutcome.Guaranteed : GachaPullOutcome.FiftyFiftyWon;
+                nextGuaranteed = false;
+            }
+        }
+
+        return outcomes;
     }
 }

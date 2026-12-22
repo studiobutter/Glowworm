@@ -993,6 +993,18 @@ public sealed partial class GachaLogPage : PageBase
         new UIGF4GachaWindow().Activate();
     }
 
+    [RelayCommand]
+    private void OpenGachaCardWindow()
+    {
+        var game = CurrentGameBiz.ToGame().Value switch
+        {
+            GameBiz.hkrpg => Glowworm.Features.GachaCard.Models.GachaCardGame.StarRail,
+            GameBiz.nap => Glowworm.Features.GachaCard.Models.GachaCardGame.ZZZ,
+            _ => Glowworm.Features.GachaCard.Models.GachaCardGame.Genshin,
+        };
+        new Glowworm.Features.GachaCard.Views.GachaCardWindow(game, SelectUid).Activate();
+    }
+
 
 
 
