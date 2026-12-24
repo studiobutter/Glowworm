@@ -37,7 +37,7 @@ jobs:
         run: dotnet build Glowworm.slnx --configuration Debug -p:Platform=${{ matrix.platform }}
 
       - name: Publish Debug build
-        run: dotnet publish src/Glowworm/Glowworm.csproj --configuration Debug --runtime ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }} -p:PublishDir=artifacts\Glowworm-${{ matrix.platform }}\ -p:PublishTrimmed=false -p:PublishReadyToRun=false
+        run: dotnet publish src/Glowworm/Glowworm.csproj --configuration Debug --runtime ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }} "-p:PublishDir=${{ github.workspace }}\artifacts\Glowworm-${{ matrix.platform }}\" -p:PublishTrimmed=false -p:PublishReadyToRun=false
 
       - name: Upload Canary artifact
         uses: actions/upload-artifact@v4
