@@ -36,7 +36,7 @@ public class GachaCardOptions
     /// <summary>
     /// When true for Genshin characters, uses AvatarIcon_Side instead of AvatarIcon for small icons.
     /// </summary>
-    public bool PreferGenshinSideIcons { get; set; } = true;
+    public bool PreferGenshinSideIcons { get; set; } = false;
 
     /// <summary>
     /// Preferred Snap.Metadata source for Genshin Miliastra Wonderland.

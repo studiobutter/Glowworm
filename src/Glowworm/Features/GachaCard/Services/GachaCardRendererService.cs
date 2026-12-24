@@ -591,12 +591,12 @@ public sealed class GachaCardRendererService
             }
 
             string pityText = featured.Pity.ToString(CultureInfo.InvariantCulture);
-            using var pityLayout = CreateTextLayout(ds, pityText, ResolveFont(data.CustomFontFamily, "Dosis"), 128f, FontWeightExtraBold, 260, 162);
-            ds.DrawTextLayout(pityLayout, 182, 324, gold);
-            float afterPityX = 182 + (float)pityLayout.LayoutBounds.Width + 16f;
+            using var pityLayout = CreateTextLayout(ds, pityText, ResolveFont(data.CustomFontFamily, "Dosis"), 100f, FontWeightExtraBold, 220, 126);
+            ds.DrawTextLayout(pityLayout, 182, 348, gold);
+            float afterPityX = 182 + (float)pityLayout.LayoutBounds.Width + 14f;
 
             using var pullsLayout = CreateTextLayout(ds, "pulls", ResolveFont(data.CustomFontFamily, "Dosis"), 40f, FontWeightMedium, 160, 60);
-            ds.DrawTextLayout(pullsLayout, afterPityX, 412, gold);
+            ds.DrawTextLayout(pullsLayout, afterPityX, 404, gold);
             float nextX = afterPityX + (float)pullsLayout.LayoutBounds.Width + 24f;
 
             if (isRateUp && TryGetOutcomeLabel(featured.Outcome, out string pillLabel))
@@ -622,13 +622,13 @@ public sealed class GachaCardRendererService
                 CanvasHorizontalAlignment.Left);
         }
 
-        DrawPityBar(ds, data, 78, 462, 1102, gold, isRateUp, rightAlignedHeader: false);
-
+        // Inside DrawZzzOverlay:
+        DrawPityBar(ds, data, 78, 496, 1102, gold, isRateUp, rightAlignedHeader: false); // was y: 462
         DrawStatGrid(
             ds,
             data,
             78,
-            665,
+            700, // was y: 665
             col2Offset: 500f,
             row2Offset: 214f,
             colWidth: 320,
@@ -786,7 +786,7 @@ public sealed class GachaCardRendererService
             float suffixX = x + (float)numLayout.LayoutBounds.Width + 16f;
             string suffix = isRateUp ? $"/ {data.MaxPity} pity" : "pity";
             using var suffixLayout = CreateTextLayout(ds, suffix, sansFont, 36f, FontWeightNormal, 260, 48);
-            ds.DrawTextLayout(suffixLayout, suffixX, y + 45f, Color.FromArgb(153, 255, 255, 255));
+            ds.DrawTextLayout(suffixLayout, suffixX, y + 42f, Color.FromArgb(153, 255, 255, 255));
 
             if (isRateUp && data.NextPityStatus is GachaNextPityStatus.FiftyFifty or GachaNextPityStatus.Guaranteed)
             {
@@ -804,7 +804,7 @@ public sealed class GachaCardRendererService
             ds.DrawTextLayout(numLayout, numRight - 220f, y, Colors.White);
         }
 
-        float barY = y + 117f;
+        float barY = y + 124f;
         ds.FillRoundedRectangle(x, barY, width, 20, 10, 10, Color.FromArgb(64, 255, 255, 255));
 
         double ratio = data.MaxPity > 0 ? Math.Clamp((double)data.CurrentPity / data.MaxPity, 0d, 1d) : 0d;
@@ -880,12 +880,12 @@ public sealed class GachaCardRendererService
 
         using var valLayout = CreateTextLayout(ds, value, numberFont, 96f, FontWeightExtraBold, width + 80f, 122, align);
         float valX = align == CanvasHorizontalAlignment.Right ? x - 80f : x;
-        ds.DrawTextLayout(valLayout, valX, y + 36f, Colors.White);
+        ds.DrawTextLayout(valLayout, valX, y + 38f, Colors.White); // was y + 36f
 
         if (!string.IsNullOrEmpty(subValue))
         {
             using var subLayout = CreateTextLayout(ds, subValue, headingFont, 24f, FontWeightBold, width, 30, align);
-            ds.DrawTextLayout(subLayout, x, y + 146f, Color.FromArgb(178, 255, 255, 255));
+            ds.DrawTextLayout(subLayout, x, y + 154f, Color.FromArgb(178, 255, 255, 255)); // was y + 146f
         }
     }
 
@@ -930,8 +930,16 @@ public sealed class GachaCardRendererService
 
                 // Light footer strip for pity text
                 ds.FillRectangle(tileX, startY + 168f, 171, 39, Color.FromArgb(238, 232, 226, 213));
-                using var pityLayout = CreateTextLayout(ds, item.Pity.ToString(CultureInfo.InvariantCulture), font, 34f, FontWeightBold, 171, 40, CanvasHorizontalAlignment.Center);
-                ds.DrawTextLayout(pityLayout, tileX, startY + 166f, Colors.Black);
+                using var pityLayout = CreateTextLayout(
+                    ds,
+                    item.Pity.ToString(CultureInfo.InvariantCulture),
+                    font,
+                    28f, // was 34f
+                    FontWeightBold,
+                    171,
+                    39, // match strip height
+                    CanvasHorizontalAlignment.Center);
+                ds.DrawTextLayout(pityLayout, tileX, startY + 170f, Colors.Black); // was startY + 166f
             }
         }
     }
@@ -981,12 +989,12 @@ public sealed class GachaCardRendererService
     }
 
     private static void DrawZzzRecentPulls(
-        CanvasDrawingSession ds,
-        CanvasDevice device,
-        GachaCardData data,
-        LoadedCardAssets assets,
-        float startX,
-        float startY)
+    CanvasDrawingSession ds,
+    CanvasDevice device,
+    GachaCardData data,
+    LoadedCardAssets assets,
+    float startX,
+    float startY)
     {
         string font = ResolveFont(data.CustomFontFamily, "Balsamiq Sans");
 
@@ -996,22 +1004,25 @@ public sealed class GachaCardRendererService
             float tileX = startX + i * 281f;
             var tileRect = new Rect(tileX, startY, 256, 250);
 
-            using var tileClip = CanvasGeometry.CreateRoundedRectangle(device, tileRect, 20, 20);
-            using (ds.CreateLayer(1f, tileClip))
+            if (assets.RecentIcons.TryGetValue(item.ItemId, out var icon))
             {
-                ds.FillRectangle(tileRect, Color.FromArgb(90, 255, 255, 255));
-                if (assets.RecentIcons.TryGetValue(item.ItemId, out var icon))
+                using var tileClip = CanvasGeometry.CreateRoundedRectangle(device, tileRect, 20, 20);
+                using (ds.CreateLayer(1f, tileClip))
                 {
                     DrawImageAspectFill(ds, icon, tileRect);
                 }
-                else
-                {
-                    ds.FillRectangle(tileRect, Color.FromArgb(255, 217, 217, 217));
-                }
             }
 
-            using var pityLayout = CreateTextLayout(ds, item.Pity.ToString(CultureInfo.InvariantCulture), font, 36f, FontWeightBold, 256, 44, CanvasHorizontalAlignment.Center);
-            ds.DrawTextLayout(pityLayout, tileX, startY + 257f, Colors.White);
+            using var pityLayout = CreateTextLayout(
+                ds,
+                item.Pity.ToString(CultureInfo.InvariantCulture),
+                font,
+                34f,
+                FontWeightBold,
+                256,
+                44,
+                CanvasHorizontalAlignment.Center);
+            ds.DrawTextLayout(pityLayout, tileX, startY + 258f, Colors.White);
         }
     }
 
@@ -1043,14 +1054,14 @@ public sealed class GachaCardRendererService
             using var latestLayout = CreateTextLayout(ds, latestLabel, dosis, 44f, FontWeightExtraBold, maxWidth, 56);
             ds.DrawTextLayout(latestLayout, x, topY, accentColor);
 
-            DrawAutoFitText(ds, itemName, dosis, 128f, FontWeightBold, new Rect(x, topY + 42f, maxWidth, 162), Colors.White, CanvasHorizontalAlignment.Left);
+            DrawAutoFitText(ds, itemName, dosis, 128f, FontWeightBold, new Rect(x, topY + 46f, maxWidth, 162), Colors.White, CanvasHorizontalAlignment.Left);
 
             using var starsLayout = CreateTextLayout(ds, starsText, starFont, 56f, FontWeightNormal, maxWidth, 74);
-            ds.DrawTextLayout(starsLayout, x, topY + 190f, starColor);
+            ds.DrawTextLayout(starsLayout, x, topY + 196f, starColor); // was + 190f
 
             string pityNum = featured.Pity.ToString(CultureInfo.InvariantCulture);
             using var pityLayout = CreateTextLayout(ds, pityNum, dosis, 100f, FontWeightExtraBold, 240, 126);
-            ds.DrawTextLayout(pityLayout, x, topY + 252f, accentColor);
+            ds.DrawTextLayout(pityLayout, x, topY + 258f, accentColor);
 
             float cursorX = x + (float)pityLayout.LayoutBounds.Width + 18f;
             using var pullsLayout = CreateTextLayout(ds, "pulls", dosis, 48f, FontWeightNormal, 140, 62);
