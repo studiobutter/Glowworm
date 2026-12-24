@@ -221,7 +221,19 @@ public sealed partial class MainWindow : WindowEx
 
     protected override nint WindowSubclassProc(HWND hWnd, uint uMsg, nint wParam, nint lParam, nuint uIdSubclass, nint dwRefData)
     {
-        if (uMsg == (uint)User32.WindowMessage.WM_ACTIVATE || uMsg == (uint)User32.WindowMessage.WM_POINTERACTIVATE)
+        if (uMsg == (uint)User32.WindowMessage.WM_QUERYENDSESSION)
+        {
+            return 1;
+        }
+        else if (uMsg == (uint)User32.WindowMessage.WM_ENDSESSION)
+        {
+            if (wParam != IntPtr.Zero && App.Current is App app)
+            {
+                app.Exit();
+            }
+            return IntPtr.Zero;
+        }
+        else if (uMsg == (uint)User32.WindowMessage.WM_ACTIVATE || uMsg == (uint)User32.WindowMessage.WM_POINTERACTIVATE)
         {
             // ????
             if (wParam is 0x1 or 0x2)
